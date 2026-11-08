@@ -1,0 +1,100 @@
+{
+  "name": "SMK-Telkom-Campus-Lab",
+  "description": "Multi-hop routing lab connecting Student PC to DataCenter WebServer through Core & Edge Routers",
+  "nodes": [
+    {
+      "name": "Student-PC",
+      "type": "host",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "ip_net": "192.168.10.50/24",
+          "link_to": "Core-Router:eth0"
+        }
+      ],
+      "routes": [
+        {
+          "destination": "0.0.0.0/0",
+          "next_hop": "192.168.10.1",
+          "interface": "eth0",
+          "metric": 10
+        }
+      ]
+    },
+    {
+      "name": "Core-Router",
+      "type": "router",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "ip_net": "192.168.10.1/24",
+          "link_to": "Student-PC:eth0"
+        },
+        {
+          "name": "eth1",
+          "ip_net": "10.0.0.1/30",
+          "link_to": "Edge-Router:eth0"
+        }
+      ],
+      "routes": [
+        {
+          "destination": "172.16.0.0/24",
+          "next_hop": "10.0.0.2",
+          "interface": "eth1",
+          "metric": 20
+        }
+      ]
+    },
+    {
+      "name": "Edge-Router",
+      "type": "router",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "ip_net": "10.0.0.2/30",
+          "link_to": "Core-Router:eth1"
+        },
+        {
+          "name": "eth1",
+          "ip_net": "172.16.0.1/24",
+          "link_to": "WebServer:eth0"
+        }
+      ],
+      "routes": [
+        {
+          "destination": "192.168.10.0/24",
+          "next_hop": "10.0.0.1",
+          "interface": "eth0",
+          "metric": 20
+        }
+      ]
+    },
+    {
+      "name": "WebServer",
+      "type": "server",
+      "interfaces": [
+        {
+          "name": "eth0",
+          "ip_net": "172.16.0.80/24",
+          "link_to": "Edge-Router:eth1"
+        }
+      ],
+      "routes": [
+        {
+          "destination": "0.0.0.0/0",
+          "next_hop": "172.16.0.1",
+          "interface": "eth0",
+          "metric": 10
+        }
+      ],
+      "firewall_rules": [
+        {
+          "action": "drop",
+          "protocol": "tcp",
+          "dest_port": 23,
+          "description": "Telnet port 23 blocked by security policy"
+        }
+      ]
+    }
+  ]
+}
